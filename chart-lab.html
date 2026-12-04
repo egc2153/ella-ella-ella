@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An independent workbench for exploring visualizations of the MoMA Design Objects dataset.">
+  <title>Data Studies — MoMA Design Objects</title>
+  <link rel="stylesheet" href="chart-lab.css">
+</head>
+<body>
+  <main class="workbench">
+    <header class="masthead">
+      <a class="back-link" href="index.html">← Back to the book</a>
+      <p class="eyebrow">MoMA Design Objects / Independent workbench</p>
+      <h1>Data studies<span>.</span></h1>
+      <p class="intro">A separate space to try out visual ideas. These studies read from the project dataset and do not change the book.</p>
+    </header>
+
+    <section class="study-grid" aria-label="Exploratory charts">
+      <article class="study-card category-study">
+        <div class="study-heading">
+          <span class="study-number">01 / COLLECTION</span>
+          <span class="study-type">Category share</span>
+        </div>
+        <h2>What kinds of objects fill the shelf?</h2>
+        <p class="chart-deck">Product listings by category. A listing is not necessarily a unique design.</p>
+        <div id="category-chart" class="category-stack" role="img" aria-label="Product listings by category">
+          <p class="loading">Loading dataset…</p>
+        </div>
+        <p class="chart-note" id="category-note"></p>
+      </article>
+
+      <article class="study-card year-study">
+        <div class="study-heading">
+          <span class="study-number">02 / TIME</span>
+          <span class="study-type">Decade bars</span>
+        </div>
+        <h2>When were they designed?</h2>
+        <p class="chart-deck">Listings with one clearly stated design year, grouped by decade.</p>
+        <div id="year-chart" class="year-chart" role="img" aria-label="Product listings by design decade">
+          <p class="loading">Loading dataset…</p>
+        </div>
+        <p class="chart-note" id="year-note"></p>
+      </article>
+
+      <article class="study-card price-study">
+        <div class="study-heading">
+          <span class="study-number">03 / PRICE</span>
+          <span class="study-type">Price bands</span>
+        </div>
+        <h2>What does the price spectrum look like?</h2>
+        <p class="chart-deck">Current listed prices grouped into broad ranges. The upper tail is kept visible.</p>
+        <ol id="price-chart" class="price-chart" aria-label="Listings by price range">
+          <li class="loading">Loading dataset…</li>
+        </ol>
+        <p class="chart-note" id="price-note"></p>
+      </article>
+
+      <article class="study-card price-dot-study">
+        <div class="study-heading">
+          <span class="study-number">04 / PRICE</span>
+          <span class="study-type">Stacked dot histogram</span>
+        </div>
+        <h2>How are prices distributed along the spectrum?</h2>
+        <p class="chart-deck">Each dot represents one listing. Price runs left to right on a logarithmic scale; stacking shows the number of listings in each interval, with color for category.</p>
+        <div id="price-dot-chart" class="price-dot-chart" role="img" aria-label="Price distribution by category">
+          <p class="loading">Loading dataset…</p>
+        </div>
+        <p class="chart-note" id="price-dot-note"></p>
+      </article>
+
+      <article class="study-card timeline-study">
+        <div class="study-heading">
+          <span class="study-number">05 / TIME</span>
+          <span class="study-type">Design-to-acquisition timeline</span>
+        </div>
+        <h2>When did each design enter MoMA’s collection?</h2>
+        <p class="chart-deck">One row per listing. The filled dot marks its earliest design year; outlined dots mark every recorded acquisition year, connected back to the design. Color identifies product category.</p>
+        <div class="timeline-marker-key" role="group" aria-label="Timeline marker key">
+          <span><i class="timeline-marker is-designed" aria-hidden="true"></i>Year designed</span>
+          <span><i class="timeline-marker is-acquired" aria-hidden="true"></i>Each year acquired</span>
+          <span class="timeline-color-note">Color = product category</span>
+        </div>
+        <div id="timeline-category-key" class="timeline-category-key" aria-label="Product category colors"></div>
+        <div id="timeline-chart" class="timeline-chart-viewport">
+          <p class="loading">Loading dataset…</p>
+        </div>
+        <p class="chart-note" id="timeline-note"></p>
+        <p class="timeline-style-note">Design-style or period groupings are intentionally left unassigned until their classification is decided.</p>
+      </article>
+
+    </section>
+
+    <p id="load-error" class="load-error" role="alert" hidden></p>
+    <footer class="workbench-footer">
+      <span id="dataset-summary">Reading the project CSV…</span>
+      <span>Exploration only / not part of the book</span>
+    </footer>
+  </main>
+  <script src="chart-lab.js"></script>
+</body>
+</html>

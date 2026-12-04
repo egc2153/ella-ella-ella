@@ -1,167 +1,356 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Featured Artists and the MoMA Artist Dataset</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding: 28px 12px;
-      background: #ffffff;
-      color: #24231f;
-      font-family: "Courier New", Courier, monospace;
-    }
-    main {
-      position: relative;
-      width: min(100%, 960px);
-      margin: 0 auto;
-      padding: 34px clamp(16px, 5vw, 52px) 38px;
-      background-color: #f8f9f7;
-      background-image:
-        radial-gradient(ellipse at 18% 20%, #858a8420 0, transparent 26%),
-        radial-gradient(ellipse at 76% 24%, #858a841c 0, transparent 28%),
-        radial-gradient(ellipse at 41% 74%, #858a8418 0, transparent 31%),
-        radial-gradient(ellipse at 88% 78%, #858a8415 0, transparent 23%),
-        radial-gradient(#70766f0e 0.45px, transparent 0.8px),
-        conic-gradient(from 212deg at 16% 22%, #ffffffa0 0deg, transparent 25deg, #777c7618 50deg, transparent 78deg, #ffffff80 112deg, transparent 145deg),
-        conic-gradient(from 35deg at 49% 42%, #ffffff99 0deg, transparent 28deg, #777c7618 53deg, transparent 83deg, #ffffff80 118deg, transparent 152deg),
-        conic-gradient(from 162deg at 82% 56%, #ffffff99 0deg, transparent 26deg, #777c7618 56deg, transparent 87deg, #ffffff80 120deg, transparent 155deg),
-        conic-gradient(from 300deg at 27% 83%, #ffffff99 0deg, transparent 30deg, #777c7618 59deg, transparent 91deg, #ffffff80 124deg, transparent 158deg),
-        conic-gradient(from 75deg at 72% 87%, #ffffff99 0deg, transparent 27deg, #777c7618 55deg, transparent 89deg, #ffffff80 123deg, transparent 158deg);
-      background-size: auto, auto, auto, auto, 9px 9px, auto, auto, auto, auto, auto;
-      filter: drop-shadow(0 5px 8px #17171324);
-      clip-path: polygon(
-        0.7% 0.2%, 7% 0.5%, 14% 0.1%, 22% 0.4%, 31% 0.1%, 40% 0.4%,
-        49% 0.1%, 58% 0.4%, 67% 0.1%, 76% 0.4%, 85% 0.1%, 93% 0.4%,
-        99.5% 0.1%, 99.8% 12%, 99.6% 24%, 100% 37%, 99.7% 51%,
-        100% 64%, 99.6% 77%, 99.9% 88%, 99.6% 97%, 97% 97.3%,
-        94% 96.9%, 91% 97.4%, 88% 97%, 85% 97.5%, 82% 97%,
-        79% 97.4%, 76% 97%, 73% 97.5%, 70% 97%, 67% 97.4%,
-        64% 97%, 61% 97.5%, 58% 97%, 55% 97.4%, 52% 97%,
-        49% 97.5%, 46% 97%, 43% 97.4%, 40% 97%, 37% 97.5%,
-        34% 97%, 31% 97.4%, 28% 97%, 25% 97.5%, 22% 97%,
-        19% 97.4%, 16% 97%, 13% 97.5%, 10% 97%, 7% 97.4%,
-        4% 97%, 1% 97.4%, 0.5% 84%, 0.8% 70%, 0.4% 57%,
-        0.7% 43%, 0.4% 29%, 0.8% 15%
-      );
-    }
-    .visualization {
-      width: min(100%, 850px);
-      margin: 0 auto;
-    }
-    .intro {
-      width: 100%;
-      margin: 0 0 18px;
-      padding: 0 0 17px;
-      border-bottom: 1px dashed #77736a;
-      text-align: center;
-    }
-    .receipt-brand {
-      margin: 0 0 7px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-    }
-    .intro h1 {
-      margin: 0 0 7px;
-      color: #24231f;
-      font-size: clamp(18px, 3vw, 24px);
-      font-weight: 700;
-      line-height: 1.25;
-      text-transform: uppercase;
-    }
-    .intro p {
-      margin: 0;
-      color: #46443e;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-    .receipt-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 0 auto 8px;
-      color: #46443e;
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-    #chart { position: relative; width: 100%; }
-    #chart svg {
-      display: block;
-      width: min(100%, 850px);
-      height: auto;
-      margin: 0 auto;
-      overflow: visible;
-    }
-    #chart svg text {
-      font-family: "Courier New", Courier, monospace !important;
-    }
-    #chart svg .tick text { font-size: 11px; }
-    #chart svg .y-axis .tick line { stroke-dasharray: 2 4; }
-    .chart-tooltip {
-      position: fixed;
-      z-index: 10;
-      display: none;
-      max-width: 280px;
-      padding: 8px 10px;
-      border: 1px dashed #34322d;
-      background: #f8f9f7;
-      color: #24231f;
-      font-family: "Courier New", Courier, monospace;
-      font-size: 12px;
-      line-height: 1.4;
-      pointer-events: none;
-    }
-    .caption {
-      max-width: 850px;
-      margin: 4px auto 0;
-      padding-top: 14px;
-      border-top: 1px dashed #77736a;
-      color: #46443e;
-      font-size: 11px;
-      line-height: 1.55;
-      text-align: left;
-    }
-    .receipt-end {
-      margin: 17px 0 0;
-      color: #46443e;
-      font-size: 11px;
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-    @media (max-width: 600px) {
-      body { padding: 10px 6px; }
-      main { padding: 22px 10px 18px; }
-      .receipt-meta { font-size: 9px; }
-      .caption { font-size: 10px; }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d8d6d1">
+  <meta name="description" content="A fixed, interactive open-book catalog of MoMA Design Store objects.">
+  <title>MoMA's Design Objects — An Interactive Book</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-  <main>
-    <div class="visualization">
-      <header class="intro">
-        <p class="receipt-brand">The Museum of Modern Art · New York</p>
-        <h1>Artist Origins / Collection Comparison</h1>
-        <p>MoMA Design Store featured artists compared with the artist collection</p>
-      </header>
-      <div class="receipt-meta">
-        <span>Item: artist nationality</span>
-        <span>Qty: 19 featured</span>
+  <main class="book-experience" aria-label="Interactive book about MoMA Design Objects">
+    <div class="room-light" aria-hidden="true"></div>
+    <section class="book-frame" id="book" data-scene="0" aria-label="Open book">
+      <div class="cover-edge" aria-hidden="true"></div>
+      <div class="page-block" aria-hidden="true"></div>
+      <div class="book-pages">
+        <div class="paper" aria-hidden="true"></div>
+        <div class="paper-texture" aria-hidden="true"></div>
+
+        <section class="spread-state cover-spread is-active" data-scene="0" aria-label="Opening spread" aria-hidden="false">
+          <div class="opening-barcode" aria-hidden="true"></div>
+          <article class="printed-page page-left">
+            <div class="title-block">
+              <h1>MoMA’s<br>Design <span class="opening-title-object">Objects<span class="sale-sticker opening-sale-sticker" aria-label="For sale"><span>FOR<br>SALE!</span><i aria-hidden="true">✳</i></span></span></h1>
+              <p class="title-subhead">Museum objects.<br>Mass-market lives.</p>
+            </div>
+            <div class="page-copy">
+              <p class="copy-label">A collection in two worlds</p>
+              <p>Objects that live both between the museum collection and the marketplace: designed to be looked at, used, collected—and, in many cases, bought.</p>
+            </div>
+          </article>
+          <article class="printed-page page-right">
+            <div class="opening-objects" aria-label="Selected design object illustrations">
+              <div class="opening-icon-row">
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/lighting%20category%20-%20yellow.png" alt="Yellow lighting category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/storage%20category%20-%20red.png" alt="Red storage category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/chairs%20category%20-%20blue.png" alt="blue chair illustration simple">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/glassware%20category%20-%20grey.png" alt="Gray glassware category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/toys%20entertainment%20category%20-%20green.png" alt="Green toys and entertainment category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/tables%20category%20-%20brown.png" alt="Brown table category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/other%20category%20-%20black.png" alt="Black other category illustration">
+                </figure>
+              </div>
+            </div>
+            <div class="opening-caption">
+            </div>
+          </article>
+        </section>
+
+        <section class="spread-state context-process-spread" data-scene="1" data-context-stage="0" aria-label="MoMA Design Store history and museum context" aria-hidden="true" inert>
+          <article class="printed-page page-left context-process-page-left">
+            <div class="context-process-heading">
+              <p class="running-head">MoMA Design Store / Museum Context</p>
+              <p class="page-kicker">Yesterday</p>
+              <h2 class="spread-title">From museum to marketplace.</h2>
+            </div>
+            <ol class="context-history" aria-label="MoMA and Design Store milestones">
+              <li><strong>1929</strong><span>MoMA opens.</span></li>
+              <li><strong>1932</strong><span>MoMA establishes the world’s first curatorial department devoted to architecture and design.</span></li>
+              <li><strong>1939</strong><span>Retail sales beyond publications begin.</span></li>
+              <li><strong>1974</strong><span>The store begins marketing and selling objects represented in MoMA’s Design Collection.</span></li>
+            </ol>
+            <figure class="context-process-graphic">
+              <img src="assets/moma-design-store-process.png" alt="Three-step process: a design object is displayed in MoMA's collection or exhibition, reviewed and approved by MoMA's curators, then launched in the MoMA Design Store.">
+            </figure>
+            <figure class="context-catalog-photo context-catalog-cover">
+              <img src="assets/moma-1974-catalog-cover.jpg" alt="Green cover of the 1974 MoMA Christmas catalog.">
+              <figcaption>1974 CATALOG / COVER</figcaption>
+            </figure>
+            <div class="page-folio"><span>THE STORE / THE MUSEUM</span><span>03</span></div>
+          </article>
+          <article class="printed-page page-right context-process-page-right">
+            <p class="running-head">Collection / design / public</p>
+            <div class="context-store-facts">
+              <p class="context-quote-label">Today</p>
+              <blockquote>“Informed by MoMA’s historical relationship to design”</blockquote>
+              <div class="context-store-stat">
+                <strong>3M+</strong>
+                <p>annual transactions across online sales, brick-and-mortar shops, and licensing</p>
+              </div>
+              <div class="context-store-stat">
+                <strong>9,000+</strong>
+                <p>objects and works in MoMA’s design collection</p>
+              </div>
+              <div class="context-store-stat">
+                <strong>104</strong>
+                <p>catalog listings both for sale and represented in the collection</p>
+              </div>
+              <div class="context-object-icons" aria-hidden="true"></div>
+            </div>
+            <figure class="context-process-graphic" aria-hidden="true">
+              <img src="assets/moma-design-store-process.png" alt="">
+            </figure>
+            <figure class="context-catalog-photo context-catalog-page">
+              <div class="context-catalog-page-art">
+                <img class="context-catalog-page-image" src="assets/moma-1974-catalog-page.jpg" alt="An interior page of the 1974 catalog showing a thermometer and an Arne Jacobsen ashtray.">
+                <img class="context-ashtray-highlight" src="assets/moma-1974-catalog-page.jpg" alt="" aria-hidden="true">
+              </div>
+              <figcaption>1974 CATALOG / INSIDE PAGE</figcaption>
+            </figure>
+            <aside class="context-ashtray-note">
+              <h3>Ashtray</h3>
+              <p class="context-ashtray-designer">Arne Jacobsen</p>
+              <p>One of the first design objects in MoMA’s collection to be advertised for sale.</p>
+            </aside>
+            <div class="page-folio"><span>FROM COLLECTION TO SHOP</span><span>04</span></div>
+          </article>
+        </section>
+
+        <section class="spread-state category-profile-spread" data-scene="2" aria-label="Catalog profile: product listings across seven product categories" aria-hidden="true" inert data-category-stage="base">
+          <article class="printed-page page-left category-profile-page-left">
+            <p class="running-head">MoMA Design Store / At a glance</p>
+            <p class="page-kicker">03 / Category profile</p>
+            <h2 class="visually-hidden">A catalog, counted</h2>
+            <div class="category-profile-stats">
+              <div class="category-profile-stat">
+                <strong id="category-profile-total">—</strong>
+                <div class="product-stat-description"><span>AVAILABLE PRODUCTS</span><small>(as of November 2026)</small></div>
+              </div>
+              <div class="category-profile-stat">
+                <strong id="category-profile-designers">—</strong>
+                <div class="designer-label"><span class="designer-women-label">WOMEN</span><span>DESIGNERS</span></div>
+                <div id="designer-ratio" class="designer-ratio" hidden>
+                  <div id="designer-ratio-icons" class="designer-ratio-icons" role="img"></div>
+                  <p id="designer-ratio-note" class="designer-ratio-note" hidden></p>
+                  <div id="designer-portraits" class="designer-portraits" hidden>
+                    <figure class="portrait-extra portrait-charles" hidden>
+                      <div class="designer-portrait" role="img" aria-label="Portrait of Charles Eames"></div>
+                      <figcaption>CHARLES EAMES +</figcaption>
+                    </figure>
+                    <figure>
+                      <div class="designer-portrait portrait-ray" role="img" aria-label="Portrait of Ray Eames"></div>
+                      <figcaption>RAY EAMES</figcaption>
+                    </figure>
+                    <figure>
+                      <div class="designer-portrait portrait-anna" role="img" aria-label="Portrait of Anna Castelli Ferrieri"></div>
+                      <figcaption>ANNA CASTELLI<br>FERRIERI</figcaption>
+                    </figure>
+                    <figure class="portrait-extra portrait-alvar" hidden>
+                      <div class="designer-portrait" role="img" aria-label="Portrait of Alvar Aalto"></div>
+                      <figcaption>ALVAR AALTO</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </div>
+              <div class="category-profile-stat">
+                <strong id="category-profile-category-count">—</strong>
+                <div><span>PRODUCT CATEGORIES</span><div id="category-profile-swatches" class="category-profile-swatches" aria-hidden="true"></div></div>
+              </div>
+            </div>
+            <div id="category-profile-insight" class="category-profile-insight" hidden>
+              <span id="category-profile-insight-kicker"></span>
+              <strong id="category-profile-insight-value"></strong>
+              <p id="category-profile-insight-copy"></p>
+            </div>
+            <div class="page-folio"><span>A CATALOG, COUNTED</span><span>05</span></div>
+          </article>
+          <article class="printed-page page-right category-profile-page-right">
+            <p class="running-head">Product categories / share of listings</p>
+            <div id="category-profile-chart" class="category-profile-chart" role="group" aria-label="Product listings by category">
+              <div id="category-profile-minor" class="category-profile-minor-list"></div>
+              <div id="category-profile-major" class="category-profile-major-list"></div>
+            </div>
+            <div class="page-folio"><span>PRODUCT MIX / <span id="category-profile-folio-total">—</span> LISTINGS</span><span>06</span></div>
+          </article>
+        </section>
+
+        <section class="spread-state" data-scene="3" aria-label="The price spectrum" aria-hidden="true" inert>
+          <article class="printed-page page-left price-distribution-page">
+            <div id="price-distribution-chart" class="price-distribution-chart" role="group" aria-label="Interactive price distribution by category">
+              <p class="loading-note">Preparing the price spectrum…</p>
+            </div>
+            <div class="price-spread-heading price-spread-heading-left">
+              <p class="running-head">Price / value / objects</p>
+              <p class="page-kicker">05 / Price spectrum</p>
+              <h2 class="spread-title price-spread-title">Objects by price.</h2>
+              <p class="price-spread-deck">Each dot is one listing; taller stacks show more listings in a price range.</p>
+            </div>
+          </article>
+          <article class="printed-page page-right price-distribution-page price-distribution-page-right">
+            <div id="price-distribution-chart-right" class="price-distribution-chart" role="group" aria-label="Right half of interactive price distribution">
+              <p class="loading-note">Preparing the price spectrum…</p>
+            </div>
+            <div class="price-spread-heading price-spread-heading-right">
+              <p class="running-head">Categories / product types</p>
+              <p class="page-kicker">Reading the chart</p>
+              <p class="price-spread-deck">Illustrations name each category; dot colors match the key.</p>
+            </div>
+            <div class="price-summary" aria-label="Price distribution summary">
+              <p class="price-summary-count"><strong id="price-summary-count">—</strong><span>product listings</span></p>
+              <p class="price-summary-label">PRICE RANGE</p>
+              <p id="price-summary-range" class="price-summary-range">—</p>
+              <p class="price-summary-note">The logarithmic scale spaces prices by multiples, not equal dollar amounts.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="spread-state timeline-spread" data-scene="4" aria-label="Design and acquisition timeline" aria-hidden="true" inert>
+          <article class="printed-page page-left book-timeline-page book-timeline-page-left">
+            <div id="book-timeline-chart-left" class="book-timeline-chart" aria-label="Design and acquisition timeline chart">
+              <p class="loading-note">Preparing the timeline…</p>
+            </div>
+            <div class="book-timeline-heading book-timeline-heading-left">
+              <p class="running-head">Designed / acquired / collected</p>
+              <p class="page-kicker">07 / Design timeline</p>
+              <h2 class="spread-title">Designed then.<br>Acquired later.</h2>
+              <p class="book-timeline-deck">Each line links a product’s design and acquisition dates; variants share a line.</p>
+            </div>
+            <div class="page-folio"><span>DESIGN / ACQUISITION</span><span>13</span></div>
+          </article>
+          <article class="printed-page page-right book-timeline-page book-timeline-page-right">
+            <div id="book-timeline-chart-right" class="book-timeline-chart"></div>
+            <div class="book-timeline-heading book-timeline-heading-right">
+              <p class="running-head">Timeline / object dates</p>
+              <div class="book-timeline-marker-key" aria-label="Timeline marker key">
+                <span><i class="book-timeline-marker is-designed" aria-hidden="true"></i>YEAR DESIGNED</span>
+                <span><i class="book-timeline-marker is-acquired" aria-hidden="true"></i>YEAR ACQUIRED</span>
+              </div>
+              <div id="book-timeline-category-key" class="book-timeline-category-key" aria-label="Product categories"></div>
+              <p id="book-timeline-note" class="book-timeline-note"></p>
+            </div>
+            <div class="page-folio"><span>OBJECTS IN TIME</span><span>14</span></div>
+          </article>
+        </section>
+
+        <section class="spread-state" data-scene="5" aria-label="Browse product listings" aria-hidden="true" inert>
+          <article class="printed-page page-left">
+            <p class="running-head">Index / browse the shop floor</p>
+            <p class="page-kicker">08 / Take a closer look</p>
+            <h2 class="spread-title">Pick it up.<br>Look closer.</h2>
+            <p class="spread-deck">Search a name, designer, maker, or place—or filter by designer and object type.</p>
+            <div class="catalog-tools">
+              <label class="catalog-search">
+                <span>SEARCH THE LISTINGS</span>
+                <input id="catalog-search" type="search" placeholder="Object or designer">
+              </label>
+              <label class="catalog-filter">
+                <span>DESIGNER</span>
+                <select id="designer-filter"><option value="">All designers</option></select>
+              </label>
+              <div class="catalog-filter">
+                <span id="category-filter-label">OBJECT TYPE</span>
+                <div class="category-filter-control">
+                  <select id="category-filter" aria-labelledby="category-filter-label"><option value="">All categories</option></select>
+                  <button id="category-filter-button" class="category-filter-button" type="button" aria-labelledby="category-filter-label category-filter-value" aria-expanded="false" aria-controls="category-filter-menu" hidden>
+                    <span class="category-filter-selected"><span id="category-filter-selected-dot" class="category-filter-dot" aria-hidden="true" hidden></span><span id="category-filter-value">All categories</span></span>
+                    <span class="category-filter-arrow" aria-hidden="true">▾</span>
+                  </button>
+                  <div id="category-filter-menu" class="category-filter-menu" role="group" aria-label="Object type options" hidden></div>
+                </div>
+              </div>
+              <div class="catalog-summary">
+                <p id="catalog-count" class="catalog-count" aria-live="polite">Loading index…</p>
+                <label class="catalog-view-switch">
+                  <span>DOTS</span>
+                  <input id="catalog-dots-switch" type="checkbox" role="switch" aria-label="Show catalog dots" checked disabled>
+                  <span class="catalog-view-track" aria-hidden="true"></span>
+                  <span>ICONS</span>
+                </label>
+              </div>
+            </div>
+            <p class="last-page-note">A museum label on one side.<br>A price tag on the other.</p>
+            <div class="page-folio"><span>THE INDEX</span><span>15</span></div>
+          </article>
+          <article class="printed-page page-right">
+            <div id="catalog-dot-plot" class="catalog-dot-plot"></div>
+            <div class="opening-icon-row catalog-icon-row" aria-hidden="true">
+              <figure class="retail-object" data-category="Lighting"><img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/lighting%20category%20-%20yellow.png" alt=""></figure>
+              <figure class="retail-object" data-category="Storage"><img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/storage%20category%20-%20red.png" alt=""></figure>
+              <figure class="retail-object" data-category="Chair"><img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/chairs%20category%20-%20blue.png" alt=""></figure>
+              <figure class="retail-object" data-category="Glassware"><img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/glassware%20category%20-%20grey.png" alt=""></figure>
+              <figure class="retail-object" data-category="Toys/ Entertainment"><img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/toys%20entertainment%20category%20-%20green.png" alt=""></figure>
+              <figure class="retail-object" data-category="Table"><img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/tables%20category%20-%20brown.png" alt=""></figure>
+              <figure class="retail-object" data-category="Other"><img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/other%20category%20-%20black.png" alt=""></figure>
+            </div>
+            <div class="page-folio"><span></span><span>16</span></div>
+          </article>
+        </section>
+
+        <section class="spread-state cover-spread back-cover-spread" data-scene="6" aria-label="Back cover" aria-hidden="true" inert>
+          <article class="printed-page page-left"></article>
+          <article class="printed-page page-right">
+            <div class="opening-objects" aria-label="Selected design object illustrations">
+              <div class="opening-icon-row">
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/lighting%20category%20-%20yellow.png" alt="Yellow lighting category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/storage%20category%20-%20red.png" alt="Red storage category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/chairs%20category%20-%20blue.png" alt="blue chair illustration simple">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/glassware%20category%20-%20grey.png" alt="Gray glassware category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/toys%20entertainment%20category%20-%20green.png" alt="Green toys and entertainment category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/tables%20category%20-%20brown.png" alt="Brown table category illustration">
+                </figure>
+                <figure class="retail-object">
+                  <img src="Object%20Graphics/pngs%20finished/object%20category%20icons%20simple/other%20category%20-%20black.png" alt="Black other category illustration">
+                </figure>
+              </div>
+            </div>
+            <div class="opening-caption back-cover-spacer" aria-hidden="true"><span></span></div>
+          </article>
+        </section>
+
+        <div class="page-curl page-curl-left" aria-hidden="true"></div>
+        <div class="page-curl page-curl-right" aria-hidden="true"></div>
       </div>
-      <div id="chart" aria-label="Overlaid comparison bar chart of artist nationality regions"></div>
-      <p class="receipt-end">— End of comparison —</p>
-    </div>
-    <p class="caption" id="caption"></p>
+    </section>
+
+    <nav class="book-controls" aria-label="Book navigation">
+      <button id="previous-scene" class="page-control" type="button" aria-label="Previous spread">
+        <span aria-hidden="true">←</span>
+      </button>
+      <div class="progress-controls" role="group" aria-label="Choose a spread">
+        <button class="progress-dot is-active" type="button" data-go="0" aria-label="Go to opening spread" aria-current="step"></button>
+        <button class="progress-dot" type="button" data-go="1" aria-label="Go to history and context spread"></button>
+        <button class="progress-dot" type="button" data-go="2" aria-label="Go to category profile spread"></button>
+        <button class="progress-dot" type="button" data-go="3" aria-label="Go to price spectrum spread"></button>
+        <button class="progress-dot" type="button" data-go="4" aria-label="Go to design timeline spread"></button>
+        <button class="progress-dot" type="button" data-go="5" aria-label="Go to catalog spread"></button>
+        <button class="progress-dot" type="button" data-go="6" aria-label="Go to back cover"></button>
+      </div>
+      <span id="spread-counter" class="spread-counter" aria-live="polite">01 <span>/</span> 07</span>
+      <span class="scroll-instruction">SCROLL TO TURN THE STORY</span>
+      <button id="next-scene" class="page-control" type="button" aria-label="Next spread">
+        <span aria-hidden="true">→</span>
+      </button>
+    </nav>
+
+    <p id="scene-announcer" class="visually-hidden" aria-live="polite">Opening spread</p>
+    <p id="load-error" class="load-error" role="alert" hidden></p>
   </main>
-
-  <script src="https://d3js.org/d3.v7.min.js"></script>
   <script src="script.js"></script>
-
 </body>
 </html>
